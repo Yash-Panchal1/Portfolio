@@ -2,23 +2,12 @@
 .login-screen {
   width: 100vw;
   height: 100vh;
-  /* XP blue gradient with subtle grid texture */
-  background:
-    repeating-linear-gradient(
-      0deg,
-      transparent,
-      transparent 3px,
-      rgba(0, 0, 80, 0.08) 3px,
-      rgba(0, 0, 80, 0.08) 4px
-    ),
-    repeating-linear-gradient(
-      90deg,
-      transparent,
-      transparent 3px,
-      rgba(0, 0, 80, 0.08) 3px,
-      rgba(0, 0, 80, 0.08) 4px
-    ),
+  /* XP blue gradient with cached 4x4 pixel grid tile */
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect y='3' width='4' height='1' fill='rgba(0,0,80,0.08)'/%3E%3Crect x='3' width='1' height='4' fill='rgba(0,0,80,0.08)'/%3E%3C/svg%3E"),
     linear-gradient(180deg, #1b5cd8 0%, #2570f5 35%, #1e63e2 70%, #154ebc 100%);
+  background-repeat: repeat, no-repeat;
+  background-size: 4px 4px, 100% 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -168,13 +157,12 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  background: rgba(0, 32, 100, 0.28);
+  background: rgba(0, 32, 100, 0.36);
   border: 1px solid rgba(255, 255, 255, 0.25);
   border-radius: 8px;
   padding: 12px 24px 12px 14px;
   cursor: pointer;
   transition: all 0.2s ease;
-  backdrop-filter: blur(4px);
   text-align: left;
 }
 

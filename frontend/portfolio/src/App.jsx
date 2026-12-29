@@ -20,6 +20,26 @@ export default function App() {
     setScreen('shutdown')
   }
 
+  // Preload and pre-decode desktop wallpaper & icons during boot/login so opening desktop has zero lag
+  useEffect(() => {
+    const assetsToPreload = [
+      '/assets/wallpapers/yash-xp.jpg',
+      '/assets/icons/windows-logo-sm.png',
+      '/assets/icons/about-me.webp',
+      '/assets/icons/my-resume.webp',
+      '/assets/icons/my-projects.webp',
+      '/assets/icons/contact-me.webp',
+    ]
+    assetsToPreload.forEach((src) => {
+      const img = new Image()
+      img.decoding = 'async'
+      img.src = src
+      if (img.decode) {
+        img.decode().catch(() => {})
+      }
+    })
+  }, [])
+
   useEffect(() => {
     const handleGlobalClick = (e) => {
       // Don't play generic click sound on logoff button so logoff audio plays cleanly

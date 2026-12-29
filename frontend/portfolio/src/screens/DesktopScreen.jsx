@@ -11,6 +11,7 @@ import ResumeWindow from '../windows/ResumeWindow'
 import ProjectsWindow from '../windows/ProjectsWindow'
 import ContactWindow from '../windows/ContactWindow'
 import PinballWindow from '../windows/PinballWindow'
+import { playStartup } from '../utils/sound'
 
 const defaultIcons = [
   { id: 'about',    label: 'About Me',    iconComp: AboutMeIcon,   component: AboutWindow },
@@ -38,13 +39,14 @@ export default function DesktopScreen({ onLogOff, onShutdown }) {
 
   // Play XP startup sound & pre-warm backend so contact service is ready 24/7
   useEffect(() => {
-    const audio = new Audio('/assets/audio/startup.mp3')
-    audio.volume = 0.5
-    audio.play().catch(() => {})
+    playStartup()
 
-    // Background pre-warm for Render backend
-    const apiBase = (import.meta.env.VITE_API_BASE || 'https://portfolio-7isj.onrender.com').replace(/\/+$/, '')
-    fetch(`${apiBase}/health`, { mode: 'cors' }).catch(() => {})
+    // Defer backend pre-warm so it doesn't compete with initial desktop paint
+    const warmTimer = setTimeout(() => {
+      const apiBase = (import.meta.env.VITE_API_BASE || 'https://portfolio-7isj.onrender.com').replace(/\/+$/, '')
+      fetch(`${apiBase}/health`, { mode: 'cors' }).catch(() => {})
+    }, 1500)
+    return () => clearTimeout(warmTimer)
   }, [])
 
   // Sorted icons

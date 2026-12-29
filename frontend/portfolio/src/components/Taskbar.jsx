@@ -20,7 +20,7 @@ export default function Taskbar({ openWindows, icons, activeWindow, minimized, o
       {/* Start button */}
       <button className={`start-btn ${startOpen ? 'pressed' : ''}`} onClick={onStartClick}>
         <img
-          src="/assets/icons/windows-logo-transparent.png"
+          src="/assets/icons/windows-logo-sm.png"
           alt="Windows Logo"
           className="start-win-logo"
         />

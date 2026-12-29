@@ -4,9 +4,11 @@ let poolIndex = 0
 
 let logoffAudio = null
 let shutdownAudio = null
+let startupAudio = null
 let audioCtx = null
 let logoffBuffer = null
 let shutdownBuffer = null
+let startupBuffer = null
 
 if (typeof window !== 'undefined') {
   // Preload click sound pool
@@ -29,6 +31,12 @@ if (typeof window !== 'undefined') {
   shutdownAudio.preload = 'auto'
   shutdownAudio.load()
 
+  // Pre-load startup chime so entering desktop doesn't stall on audio decode
+  startupAudio = new Audio('/assets/audio/startup.mp3')
+  startupAudio.volume = 0.5
+  startupAudio.preload = 'auto'
+  startupAudio.load()
+
   // Pre-fetch & pre-decode into Web Audio API for true zero-latency 0ms playback
   try {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext
@@ -40,6 +48,13 @@ if (typeof window !== 'undefined') {
         .then((decoded) => {
           logoffBuffer = decoded
           shutdownBuffer = decoded // reuse same decoded buffer
+        })
+        .catch(() => {})
+      fetch('/assets/audio/startup.mp3')
+        .then((res) => res.arrayBuffer())
+        .then((data) => audioCtx.decodeAudioData(data))
+        .then((decoded) => {
+          startupBuffer = decoded
         })
         .catch(() => {})
     }
@@ -121,6 +136,39 @@ export function playShutdown() {
     // 3. Fallback
     const audio = new Audio('/assets/audio/logoff.mp3')
     audio.volume = 0.7
+    audio.play().catch(() => {})
+  } catch {
+    // ignore playback restrictions
+  }
+}
+
+export function playStartup() {
+  try {
+    // 1. Instant zero-latency Web Audio API playback from pre-decoded RAM buffer
+    if (audioCtx && startupBuffer) {
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {})
+      }
+      const source = audioCtx.createBufferSource()
+      source.buffer = startupBuffer
+      const gain = audioCtx.createGain()
+      gain.gain.value = 0.5
+      source.connect(gain)
+      gain.connect(audioCtx.destination)
+      source.start(0)
+      return
+    }
+
+    // 2. Instant fallback from pre-cached HTML5 Audio instance
+    if (startupAudio) {
+      startupAudio.currentTime = 0
+      startupAudio.play().catch(() => {})
+      return
+    }
+
+    // 3. Fallback
+    const audio = new Audio('/assets/audio/startup.mp3')
+    audio.volume = 0.5
     audio.play().catch(() => {})
   } catch {
     // ignore playback restrictions
